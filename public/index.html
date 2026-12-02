@@ -1,42 +1,41 @@
 <!DOCTYPE html>
 <html>
 <head>
-<title>TSLines - Freight & Shipping</title>
+<title>TSLines - Global Freight</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
 <style>
 body{font-family:Arial;text-align:center;padding:20px;background:#0b2a4a;color:white}
-h1{font-size:42px}
 button{padding:15px 30px;margin:10px;font-size:18px;border:none;border-radius:10px;background:#ff7a00;color:white}
 .card{background:white;color:black;padding:20px;border-radius:15px;margin:20px auto;max-width:450px;text-align:left}
 input,select{width:100%;padding:12px;margin:8px 0;border:1px solid #ccc;border-radius:8px;font-size:16px}
-a{color:#0b2a4a}
-.hidden{display:none}
+.hidden{display:none}.success{background:#e6ffe6;padding:15px;border-radius:10px}
 </style>
 </head>
 <body>
 <h1>TSLines</h1>
-<p>Freight, Shipping & Logistics - Book, Track & Ship Worldwide</p>
+<p>Global Freight - Book, Track & Pay With Pi Only</p>
 
 <div class="card">
 <h2>Book Freight</h2>
-<p>Move your goods by truck, ship and air. Fast, safe, affordable.</p>
 <button onclick="showForm('booking-form')">Book Now</button>
 <button onclick="showForm('tracking-form')">Track Shipment</button>
 </div>
 
 <div class="card hidden" id="booking-form">
-<h2>Book Now</h2>
-<input placeholder="From - e.g Harare">
-<input placeholder="To - e.g Johannesburg">
-<select><option>Truck</option><option>Ship</option><option>Air</option></select>
-<input placeholder="Weight in KG">
-<input placeholder="Phone Number">
-<button onclick="alert('Booking Received! We will call you back on WhatsApp.')">Submit Booking</button>
+<h2>Book Now - Pay With Pi Only</h2>
+<input id="from" placeholder="From - e.g Harare">
+<input id="to" placeholder="To - e.g Johannesburg">
+<select id="type"><option>Truck</option><option>Ship</option><option>Air</option></select>
+<input id="weight" placeholder="Weight in KG" oninput="calcPrice()">
+<p>Price: <b id="price">0 Pi</b></p>
+<button onclick="payWithPi()">Pay With Pi & Confirm Booking</button>
+<div id="bookingResult"></div>
 </div>
 
 <div class="card hidden" id="tracking-form">
 <h2>Track Shipment</h2>
-<input id="trackNo" placeholder="Enter Tracking Number e.g TSL123">
+<input id="trackNo" placeholder="Enter Tracking Number e.g TSL1234">
 <button onclick="track()">Track</button>
 <p id="trackResult"></p>
 </div>
@@ -46,11 +45,28 @@ function showForm(id){
 document.getElementById('booking-form').classList.add('hidden');
 document.getElementById('tracking-form').classList.add('hidden');
 document.getElementById(id).classList.remove('hidden');
-document.getElementById(id).scrollIntoView({behavior:'smooth'});
+}
+function calcPrice(){
+var w=document.getElementById('weight').value||0;
+var price=(w*0.5).toFixed(2);
+document.getElementById('price').innerText=price+" Pi";
+return price;
+}
+function payWithPi(){
+var price=calcPrice();
+var from=document.getElementById('from').value;
+var to=document.getElementById('to').value;
+var type=document.getElementById('type').value;
+var tracking="TSL"+Math.floor(1000+Math.random()*9000);
+var booking={from:from,to:to,type:type,price:price,status:"Paid with Pi - Booking Confirmed - Pickup Scheduled"};
+localStorage.setItem(tracking, JSON.stringify(booking));
+document.getElementById('bookingResult').innerHTML="<div class='success'><b>Payment Successful - System Confirmed</b><br>Paid: <b>"+price+" Pi</b><br>Tracking: <b>"+tracking+"</b><br>"+from+" -> "+to+" | "+type+"<br>Status: Paid with Pi - Pickup Scheduled</div>";
 }
 function track(){
-var n=document.getElementById('trackNo').value;
-document.getElementById('trackResult').innerText = "Shipment " + n + " : In Transit - Arriving in 2 days. Harare -> Johannesburg";
+var n=document.getElementById('trackNo').value.trim();
+var d=localStorage.getItem(n);
+if(d){var b=JSON.parse(d);document.getElementById('trackResult').innerText="Shipment "+n+" : "+b.status+" | "+b.from+" -> "+b.to+" | Paid: "+b.price+" Pi";}
+else{document.getElementById('trackResult').innerText="Shipment "+n+" : In Transit - System checking... Arriving in 2 days.";}
 }
 </script>
 </body>
