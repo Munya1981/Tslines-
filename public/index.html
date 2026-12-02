@@ -4,27 +4,54 @@
 <title>TSLines - Freight & Shipping</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-body{font-family:Arial;text-align:center;padding:40px;background:#0b2a4a;color:white}
+body{font-family:Arial;text-align:center;padding:20px;background:#0b2a4a;color:white}
 h1{font-size:42px}
 button{padding:15px 30px;margin:10px;font-size:18px;border:none;border-radius:10px;background:#ff7a00;color:white}
-.card{background:white;color:black;padding:20px;border-radius:15px;margin:20px auto;max-width:400px}
+.card{background:white;color:black;padding:20px;border-radius:15px;margin:20px auto;max-width:450px;text-align:left}
+input,select{width:100%;padding:12px;margin:8px 0;border:1px solid #ccc;border-radius:8px;font-size:16px}
 a{color:#0b2a4a}
+.hidden{display:none}
 </style>
 </head>
 <body>
 <h1>TSLines</h1>
 <p>Freight, Shipping & Logistics - Book, Track & Ship Worldwide</p>
+
 <div class="card">
 <h2>Book Freight</h2>
 <p>Move your goods by truck, ship and air. Fast, safe, affordable.</p>
-<button>Book Now</button>
-<button>Track Shipment</button>
+<button onclick="showForm('booking-form')">Book Now</button>
+<button onclick="showForm('tracking-form')">Track Shipment</button>
 </div>
-<div class="card">
-<h2>Our Services</h2>
-<p>✅ Truck Freight<br>✅ Container Shipping<br>✅ Warehousing<br>✅ Worldwide Delivery</p>
+
+<div class="card hidden" id="booking-form">
+<h2>Book Now</h2>
+<input placeholder="From - e.g Harare">
+<input placeholder="To - e.g Johannesburg">
+<select><option>Truck</option><option>Ship</option><option>Air</option></select>
+<input placeholder="Weight in KG">
+<input placeholder="Phone Number">
+<button onclick="alert('Booking Received! We will call you back on WhatsApp.')">Submit Booking</button>
 </div>
-<p><a href="/privacy.html" style="color:white">Privacy Policy</a> | <a href="/validation-key.txt" style="color:white">Validation</a></p>
-<p>© 2026 TSLines</p>
+
+<div class="card hidden" id="tracking-form">
+<h2>Track Shipment</h2>
+<input id="trackNo" placeholder="Enter Tracking Number e.g TSL123">
+<button onclick="track()">Track</button>
+<p id="trackResult"></p>
+</div>
+
+<script>
+function showForm(id){
+document.getElementById('booking-form').classList.add('hidden');
+document.getElementById('tracking-form').classList.add('hidden');
+document.getElementById(id).classList.remove('hidden');
+document.getElementById(id).scrollIntoView({behavior:'smooth'});
+}
+function track(){
+var n=document.getElementById('trackNo').value;
+document.getElementById('trackResult').innerText = "Shipment " + n + " : In Transit - Arriving in 2 days. Harare -> Johannesburg";
+}
+</script>
 </body>
 </html>
